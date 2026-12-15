@@ -4,12 +4,12 @@ Zelfstandige PHP 8 + MySQL-website met evenementen, inschrijvingen, fotogalerije
 
 ## Vereisten
 
-- PHP 8.1 of hoger met **PDO MySQL**, **mbstring**, **iconv** en **GD**.
+- PHP 8.1 of hoger met **PDO MySQL**, **mbstring**, **iconv**, **GD** en **zip** (de extensie `zip` heeft de ingebouwde updater nodig).
 - MySQL of MariaDB.
 - Apache met mod_rewrite (standaard op de meeste cPanel-hostingen).
 - Een mailbox of SMTP-account voor bevestigingen en meldingen.
 
-Controleer in cPanel via **Select PHP Version** of **MultiPHP Manager** de PHP-versie en zet de extensies `pdo_mysql`, `mbstring`, `iconv` en `gd` aan.
+Controleer in cPanel via **Select PHP Version** of **MultiPHP Manager** de PHP-versie en zet de extensies `pdo_mysql`, `mbstring`, `iconv`, `gd` en `zip` aan.
 
 ## 1. Database
 
@@ -47,6 +47,9 @@ Kopieer `config.sample.php` naar `config.php` en vul in:
 - `app.contact_to`: het adres dat contactberichten ontvangt.
 - `db`: host, databasenaam, gebruiker en wachtwoord uit stap 1.
 - `smtp`: de gegevens van je mailbox uit cPanel → **Email Accounts → Connect Devices**.
+- `app.recovery_key`: een eigen lange sleutel van minstens 24 tekens, waarmee je de noodherstelpagina `/recovery.php` kan openen als de website zelf niet meer draait. Kies er zelf een, bewaar hem veilig, en laat hem niet leeg. Zonder sleutel staat noodherstel uit.
+- `app.storage_dir`: de privémap voor back-ups en het updatelogboek. Laat deze leeg; dan kiest de website zelf de beste plaats, bij voorkeur één map boven de publieke map.
+- `app.keep_backups`: hoeveel back-ups er bewaard blijven. Standaard 5.
 
 Gebruik meestal poort 465 met encryptie `ssl`, of poort 587 met encryptie `tls`. Laat `app.debug` op `false` staan op de live website. Zo zien bezoekers geen technische foutdetails.
 
@@ -60,16 +63,37 @@ Als `install.php` een algemene fout geeft, controleer dan eerst de databasegegev
 
 ## 5. Upgraden van een bestaande installatie
 
+### Aanbevolen: via de website
+
+Ga naar **Beheer → Updates**, kies het ZIP-bestand van de nieuwe versie en klik op **Uploaden en controleren**. Er wordt dan nog niets gewijzigd: je krijgt eerst te zien welke bestanden vervangen worden en wat de database-upgrade doet. Pas na jouw bevestiging installeer je het pakket.
+
+Tijdens de installatie zien bezoekers kort een wachtpagina. Eerst maakt de website automatisch een back-up van database en programmabestanden. Loopt er iets mis, dan wordt alles vanzelf teruggezet en draait de website opnieuw op de vorige versie.
+
+Wat een update nooit aanraakt: je ingevulde `config.php`, alle foto's in `uploads`, en de back-ups.
+
+### Handmatig, als alternatief
+
 Maak eerst een back-up van de database via phpMyAdmin → **Exporteren** en download ook de map `uploads`. Upload daarna de nieuwe programmabestanden. Je bestaande ingevulde `config.php` blijft behouden.
 
 Importeer in phpMyAdmin **eenmalig** het passende upgradebestand:
 
+- Van **versie 4 naar versie 5**: alleen `upgrade-v5.sql`.
 - Van **versie 3 naar versie 4**: alleen `upgrade-v4.sql`.
 - Van **versie 2 naar versie 4**: eerst `upgrade-v3.sql`, daarna `upgrade-v4.sql`.
 - Van **versie 1 naar versie 4**: `upgrade-forum-v2.sql`, `upgrade-v3.sql` en daarna `upgrade-v4.sql`, in die volgorde.
 - Bij een **nieuwe installatie**: geen enkel upgradebestand; alleen `schema.sql`.
 
 De upgrade voegt tabellen en velden toe. Bestaande leden, evenementen, onderwerpen en berichten blijven behouden. Importeer een upgradebestand niet een tweede keer.
+
+### Als de website zelf niet meer open gaat
+
+Open `https://JOUWDOMEIN/recovery.php` en meld je aan met de `recovery_key` uit `config.php`. Deze pagina werkt los van de rest van de website, dus ook wanneer die niet meer draait of je niet meer kan inloggen. Van daaruit kan je:
+
+- de onderhoudsmodus uitzetten, zodat de website weer bereikbaar is;
+- een back-up terugzetten, met of zonder database;
+- een ZIP-bestand van een nieuwe versie uploaden en installeren.
+
+De herstelsleutel staat nergens op de website; bewaar hem daarom op een veilige plaats buiten de server.
 
 ## 6. Evenementen en inschrijvingen
 
@@ -162,11 +186,23 @@ Controleer na de eerste runs de mailwachtrij en test met een echt SMTP-account o
 
 ## 11. Back-up en terugzetten
 
+### Automatische back-ups bij elke update
+
+Bij elke installatie via **Beheer → Updates** bewaart de website eerst een back-up van de database en de programmabestanden in een privémap op de server. De nieuwste vijf blijven staan; oudere worden opgeruimd. Je kan er zelf ook één maken, één terugzetten, of het SQL-bestand downloaden.
+
+Die privémap ligt buiten de publieke map en is extra afgeschermd met een `.htaccess`. Foto's in `uploads` zitten er niet in en worden door een update ook nooit gewijzigd.
+
+### Handmatig een back-up downloaden
+
 Ga naar **Beheer → Back-up** en klik op **Download back-up**. Het SQL-bestand wordt rechtstreeks als beveiligde download aangeboden en niet in de publieke webmap opgeslagen.
 
 - Het bestand bevat alle databasegegevens, dus ook persoonsgegevens. Bewaar het veilig.
 - Foto's staan niet in het SQL-bestand. Maak ook een kopie van de map `uploads` via cPanel Bestandsbeheer of de cPanel-back-up.
 - Zet de database bij voorkeur terug in een lege database via phpMyAdmin → **Importeren**.
+
+### Terugzetten
+
+Via **Beheer → Updates** kan je een bewaarde back-up terugzetten, met of zonder database. Gaat de website zelf niet meer open, gebruik dan de noodherstelpagina `/recovery.php` (zie hoofdstuk 5).
 
 ## 12. Na de installatie controleren
 
@@ -176,4 +212,5 @@ Ga naar **Beheer → Back-up** en klik op **Download back-up**. Het SQL-bestand 
 - Een forumonderwerp zoeken en een reactie plaatsen.
 - Een testnieuwsbrief naar de beheerder sturen.
 - Een back-up downloaden en veilig bewaren.
+- In `config.php` een `recovery_key` van minstens 24 tekens gezet, en `/recovery.php` openen om te controleren dat je je ermee kan aanmelden.
 - `install.php` verwijderd en `app.debug` op `false`.

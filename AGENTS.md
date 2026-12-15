@@ -39,3 +39,5 @@ use the editor.
 - Backup exports stream a consistent MySQL snapshot to an authenticated admin POST response; never write private dumps into the web root.
 - Forum access goes through forum_can()/forum_in() in app/forum_perms.php on every path that lists or sends forum content (index, category, topic, search, activity, home, notifications, reply mails) — one rule, no leaks.
 - Forum categories are never deleted with topics inside; topics must be moved first (FK is RESTRICT on fresh installs) — no data loss.
+- `public/recovery.php` is generated: it embeds the engine from `app/updater.php` plus the UI in `dev/recovery-ui.php`. Run `php dev/build.php` after changing either, and never hand-edit the generated file.
+- Downloadable packages come from `php dev/package.php`, which writes the checksum list into the package's own `app/release.json`; `tests/` and `storage/` never ship, and the updater rejects any package whose list is missing or wrong.

@@ -13,6 +13,6 @@
 - [x] Upgrade, scherm- en rechtentests, handleiding en v4-pakket
 
 # Safe cPanel updates
-- [ ] Admin ZIP upload, validated staging, maintenance, backup and rollback
-- [ ] Private backups and independent emergency upload/restore with live logs
-- [ ] Regression tests, installation guide and v5 package
+- [x] Admin ZIP upload, validated staging, maintenance, backup and rollback
+- [x] Private backups and independent emergency upload/restore with live logs
+- [x] Regression tests, installation guide and v5 package
