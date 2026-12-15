@@ -1,0 +1,10 @@
+Options -Indexes
+RewriteEngine On
+# Beveiliging: nooit interne mappen tonen als alles in één map staat
+RewriteRule ^(app|vendor|storage|dev)/ - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+<Files "config.php">
+  Require all denied
+</Files>
