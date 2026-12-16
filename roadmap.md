@@ -16,3 +16,8 @@
 - [x] Admin ZIP upload, validated staging, maintenance, backup and rollback
 - [x] Private backups and independent emergency upload/restore with live logs
 - [x] Regression tests, installation guide and v5 package
+
+# OC T'Wangske
+- [x] Menukoppeling met scheidingslijn toevoegen en desktop/mobiel controleren
+- [x] Nieuw cPanel-pakket met gecontroleerde bestandslijst leveren
+- [x] Nieuwe aangeleverde logo overal vervangen, inclusief browsericoon, en controleren
