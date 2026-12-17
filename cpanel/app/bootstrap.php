@@ -45,6 +45,7 @@ session_set_cookie_params([
 if (PHP_SAPI !== 'cli') session_start();
 
 require __DIR__ . '/helpers.php';
+require __DIR__ . '/turnstile.php';
 require __DIR__ . '/mail.php';
 require __DIR__ . '/community.php';
 require __DIR__ . '/forum_perms.php';

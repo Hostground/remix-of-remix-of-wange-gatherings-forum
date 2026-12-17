@@ -8,6 +8,7 @@
   <label>E-mail<input type="email" name="email" required maxlength="190" value="<?= e($_POST['email'] ?? '') ?>"></label>
   <label>Bericht<textarea name="message" rows="6" required maxlength="5000"><?= e($_POST['message'] ?? '') ?></textarea></label>
   <input name="website" class="hp" tabindex="-1" autocomplete="off">
+  <?= turnstile_field('contact') ?>
   <button class="btn">Versturen</button>
 </form>
 <?php endif; ?>

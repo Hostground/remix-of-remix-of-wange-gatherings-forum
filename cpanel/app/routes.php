@@ -40,6 +40,7 @@ case 'contact':
         $name = input('name', 100); $email = input('email', 190); $msg = input('message', 5000);
         if (input('website') !== '') { $sent = true; }                       // honeypot
         elseif (rate_limited('contact', 5, 60)) flash('Te veel berichten. Probeer later opnieuw.', 'err');
+        elseif (!turnstile_verify('contact')) flash('De spamcontrole is niet gelukt. Probeer opnieuw.', 'err');
         elseif ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($msg) < 5) flash('Vul alle velden correct in.', 'err');
         else {
             rate_hit('contact');
@@ -56,6 +57,7 @@ case 'registreren':
         csrf_check();
         $name = input('name', 100); $email = mb_strtolower(input('email', 190)); $pw = (string)($_POST['password'] ?? '');
         if (rate_limited('register', 5, 60)) flash('Te veel pogingen. Probeer later opnieuw.', 'err');
+        elseif (!turnstile_verify('register')) flash('De spamcontrole is niet gelukt. Probeer opnieuw.', 'err');
         elseif (mb_strlen($name) < 2 || !filter_var($email, FILTER_VALIDATE_EMAIL)) flash('Vul een geldige naam en e-mail in.', 'err');
         elseif (strlen($pw) < 8) flash('Wachtwoord moet minstens 8 tekens hebben.', 'err');
         elseif (q('SELECT 1 FROM users WHERE email=?', [$email])->fetch()) flash('Er bestaat al een account met dit e-mailadres.', 'err');
@@ -83,6 +85,7 @@ case 'login':
         csrf_check();
         $email = mb_strtolower(input('email', 190)); $pw = (string)($_POST['password'] ?? '');
         if (rate_limited('login', 8, 15)) flash('Te veel pogingen. Wacht 15 minuten.', 'err');
+        elseif (!turnstile_verify('login')) flash('De spamcontrole is niet gelukt. Probeer opnieuw.', 'err');
         else {
             $u = q('SELECT * FROM users WHERE email=?', [$email])->fetch();
             if (!$u || !password_verify($pw, $u['password_hash'])) { rate_hit('login'); flash('E-mail of wachtwoord klopt niet.', 'err'); }
@@ -108,6 +111,7 @@ case 'wachtwoord-vergeten':
     if (is_post()) {
         csrf_check();
         $email = mb_strtolower(input('email', 190));
+        if (!turnstile_verify('reset')) { flash('De spamcontrole is niet gelukt. Probeer opnieuw.', 'err'); redirect('wachtwoord-vergeten'); }
         if (!rate_limited('reset', 5, 60)) {
             rate_hit('reset');
             $u = q('SELECT id,name FROM users WHERE email=?', [$email])->fetch();

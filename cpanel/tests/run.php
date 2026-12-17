@@ -349,6 +349,10 @@ function testDatabase(string $install, string $root, string $tmp): void
     ok($up->schemaVersion() === 5, 'de databaseversie klopt na de installatie');
 }
 
+/* Turnstile draait geïsoleerd met een tijdelijke SQLite-instellingentabel. */
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/turnstile.php'), $turnstileExit);
+ok($turnstileExit === 0, 'Turnstile-regressietests geslaagd');
+
 /* ---------- Samenvatting ---------- */
 BvwUpdater::rrmdir($tmp);
 printf("\n%d ok, %d fout, %d overgeslagen\n", $GLOBALS['pass'], $GLOBALS['fail'], $GLOBALS['skip']);

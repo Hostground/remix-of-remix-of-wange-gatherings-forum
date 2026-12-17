@@ -21,3 +21,8 @@
 - [x] Menukoppeling met scheidingslijn toevoegen en desktop/mobiel controleren
 - [x] Nieuw cPanel-pakket met gecontroleerde bestandslijst leveren
 - [x] Nieuwe aangeleverde logo overal vervangen, inclusief browsericoon, en controleren
+
+# Turnstile v5.1.0
+- [x] Instellingen en controles op registratie, contact, wachtwoord vergeten en optioneel inloggen
+- [x] Regressietests en beheerpagina controleren
+- [x] Handleiding en gecontroleerd v5.1.0-pakket leveren

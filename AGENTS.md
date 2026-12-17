@@ -42,3 +42,4 @@ use the editor.
 - `public/recovery.php` is generated: it embeds the engine from `app/updater.php` plus the UI in `dev/recovery-ui.php`. Run `php dev/build.php` after changing either, and never hand-edit the generated file.
 - Downloadable packages come from `php dev/package.php`, which writes the checksum list into the package's own `app/release.json`; `tests/` and `storage/` never ship, and the updater rejects any package whose list is missing or wrong.
 - Keep the cPanel logo and its derived favicon in `cpanel/public/assets`, with cache-busted references in the shared layout and home page, so the standalone package works on the client's hosting without Lovable asset infrastructure.
+- cPanel anti-bot protection uses app/turnstile.php and the existing settings table; verify tokens server-side against the configured hostname and form action, failing closed when enabled, to prevent cross-form or cross-site reuse.

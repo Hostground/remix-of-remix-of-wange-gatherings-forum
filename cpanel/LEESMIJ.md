@@ -214,3 +214,15 @@ Via **Beheer → Updates** kan je een bewaarde back-up terugzetten, met of zonde
 - Een back-up downloaden en veilig bewaren.
 - In `config.php` een `recovery_key` van minstens 24 tekens gezet, en `/recovery.php` openen om te controleren dat je je ermee kan aanmelden.
 - `install.php` verwijderd en `app.debug` op `false`.
+
+## 13. Cloudflare Turnstile (v5.1.0)
+
+In **Beheer > Instellingen > Cloudflare Turnstile** kun je spamcontrole inschakelen en een sitekey en secret key instellen. Maak hiervoor een Managed-widget in https://dash.cloudflare.com/ en voeg de exacte hostnaam uit `app.url` in `config.php` toe. Vul de sleutels uitsluitend op je eigen beheerscherm in, niet in een chat. De secret key blijft verborgen; een leeg veld behoudt de bestaande sleutel.
+
+Kies registratie, contact en wachtwoord vergeten; inloggen is optioneel en staat standaard niet aangevinkt. De bescherming staat na een upgrade uit totdat je ze zelf inschakelt. Er is geen schema-upgrade nodig: instellingen worden in de bestaande tabel `settings` opgeslagen. SMTP-testmails blijven apart werken.
+
+Het formulier laadt Cloudflare Turnstile en de server verifieert het token via Siteverify, inclusief hostnaam en formulieractie. Een ontbrekend, ongeldig, verlopen of al gebruikt token, of een onbereikbare verificatiedienst, blokkeert de verwerking wanneer bescherming aanstaat. De server heeft uitgaande HTTPS nodig: bij voorkeur de PHP-extensie `curl`, anders `allow_url_fopen` met TLS-certificaatcontrole. Zie https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.
+
+Test eerst publieke formulieren voordat je inloggen beschermt. Controleer de hostnaam en sleutels bij fouten. Schakel Turnstile zo nodig uit in Instellingen. Alleen bij buitensluiting: zet via phpMyAdmin op je eigen hosting `turnstile_enabled` in `settings` op `0`. Bewaar privéback-ups veilig: deze bevatten ook opgeslagen instellingen.
+
+Deze release heet **5.1.0**, met databaseversie **5**, en omvat ook de OC T'Wangske-menukoppeling en het nieuwe logo. Elk volgend updatepakket krijgt een eigen semantisch versienummer dat overeenkomt met de pakketnaam en `app/release.json`.

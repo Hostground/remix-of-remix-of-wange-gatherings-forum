@@ -174,6 +174,11 @@ case 'instellingen':
     $need();
     if (is_post()) {
         csrf_check();
+        if (input('action', 40) === 'turnstile') {
+            try { turnstile_save($_POST); flash('Turnstile-instellingen opgeslagen.'); }
+            catch (RuntimeException $e) { flash($e->getMessage(), 'err'); }
+            redirect('admin/instellingen');
+        }
         $to = input('to', 190);
         if (filter_var($to, FILTER_VALIDATE_EMAIL) && send_mail($to, 'Testmail De Bende van Wange', "De SMTP-instellingen werken!"))
             flash('Testmail verstuurd naar ' . $to . '.');
