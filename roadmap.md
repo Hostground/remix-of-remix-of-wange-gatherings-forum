@@ -30,3 +30,8 @@
 # Adminteksten v5.1.1
 - [x] Toelichtingen inkorten; waarschuwingen en werking behouden
 - [x] PHP-controle, regressietests en nieuw versiepakket leveren
+
+# Forumeditor v5.2.0
+- [ ] Visuele editor, veilige tekstopslag en citeerfunctie
+- [ ] Desktop, mobiel, terugval en regressietests controleren
+- [ ] Handleiding en gecontroleerd v5.2.0-pakket leveren

@@ -13,6 +13,7 @@ function format_inline(string $text): string {
             $out .= '<a href="'.e($m[2]).'" rel="nofollow ugc noopener" target="_blank">'.e($m[1]).'</a>';
         } else {
             $safe = e($part);
+            $safe = preg_replace('/\*\*\*([^*\n]+)\*\*\*/', '<strong><em>$1</em></strong>', $safe);
             $safe = preg_replace('/\*\*([^\n]+?)\*\*/', '<strong>$1</strong>', $safe);
             $safe = preg_replace('/(?<!\*)\*([^*\n]+)\*(?!\*)/', '<em>$1</em>', $safe);
             $out .= $safe;

@@ -10,8 +10,9 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261216">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=5-oc">
-<script src="/assets/forum.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=5.2.0">
+<script src="/assets/forum.js?v=5.2.0" defer></script>
+<?php if(($s0??'')==='forum'): ?><script src="/assets/forum-editor.js?v=5.2.0" defer></script><?php endif; ?>
 </head>
 <body>
 <header class="site-header">

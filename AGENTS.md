@@ -43,3 +43,5 @@ use the editor.
 - Downloadable packages come from `php dev/package.php`, which writes the checksum list into the package's own `app/release.json`; `tests/` and `storage/` never ship, and the updater rejects any package whose list is missing or wrong.
 - Keep the cPanel logo and its derived favicon in `cpanel/public/assets`, with cache-busted references in the shared layout and home page, so the standalone package works on the client's hosting without Lovable asset infrastructure.
 - cPanel anti-bot protection uses app/turnstile.php and the existing settings table; verify tokens server-side against the configured hostname and form action, failing closed when enabled, to prevent cross-form or cross-site reuse.
+
+- The cPanel WYSIWYG editor uses a locally bundled Tiptap browser script and serializes to the existing forum text whitelist; never save editor HTML or require a hosted editor service, so old posts and server-side escaping remain compatible.

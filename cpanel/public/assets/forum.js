@@ -22,6 +22,8 @@ document.addEventListener('click', (event) => {
   if(quote) {
     const textarea=document.querySelector('.reply-form textarea'); if(!textarea) return;
     const text='> '+quote.dataset.author.replaceAll('\n',' ')+' schreef:\n'+quote.dataset.quote.split('\n').map(l=>'> '+l).join('\n')+'\n\n';
+    const rich = textarea.closest('.editor')?.bvwEditor;
+    if (rich) { rich.appendQuote(text); return; }
     textarea.value+=(textarea.value?'\n\n':'')+text;
     textarea.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}); textarea.focus();
   }

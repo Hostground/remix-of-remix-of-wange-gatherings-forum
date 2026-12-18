@@ -226,3 +226,13 @@ Het formulier laadt Cloudflare Turnstile en de server verifieert het token via S
 Test eerst publieke formulieren voordat je inloggen beschermt. Controleer de hostnaam en sleutels bij fouten. Schakel Turnstile zo nodig uit in Instellingen. Alleen bij buitensluiting: zet via phpMyAdmin op je eigen hosting `turnstile_enabled` in `settings` op `0`. Bewaar privéback-ups veilig: deze bevatten ook opgeslagen instellingen.
 
 Deze release heet **5.1.0**, met databaseversie **5**, en omvat ook de OC T'Wangske-menukoppeling en het nieuwe logo. Elk volgend updatepakket krijgt een eigen semantisch versienummer dat overeenkomt met de pakketnaam en `app/release.json`.
+
+## 14. Visuele forumeditor (v5.2.0)
+
+Nieuwe onderwerpen en reacties gebruiken een WYSIWYG-editor met vet, cursief, lijstjes, citaten, links en ongedaan maken/opnieuw. Opmaak is tijdens het typen zichtbaar; de knop **Citeer** voegt het bericht in de editor toe. Foto's blijven via het bestaande uploadveld werken.
+
+De editor wordt lokaal vanaf je hosting geladen, zonder externe editordienst. Zonder JavaScript of wanneer het editorbestand niet laadt, blijft het gewone tekstveld met de bestaande opmaakknoppen beschikbaar. Bestaande berichten en de database blijven ongewijzigd: de editor verstuurt dezelfde tekstnotatie, en de server blijft uitsluitend de bestaande veilige opmaak renderen. Maximaal 20.000 tekens inclusief opmaak. Geen tabellen, geneste lijstjes of andere uitgebreide opmaak; geplakte tekst wordt beperkt tot ondersteunde opmaak.
+
+Versie **5.2.0**, databaseversie **5**. Installeer via **Beheer > Updates**. Controleer daarna een nieuw onderwerp, een reactie en Citeer.
+
+Voor ontwikkelaars: `dev/editor.js` gebruikt Tiptap 2.27.2 (core, starter-kit en extension-link). Installeer deze drie pakketten in een tijdelijke map en bundel de bron met Bun als browser-IIFE naar `public/assets/forum-editor.js`; licenties staan in `public/assets/editor-licenses.txt`. Het normale cPanel-pakket bevat de kant-en-klare bundel: op de hosting is geen Bun of Node nodig.

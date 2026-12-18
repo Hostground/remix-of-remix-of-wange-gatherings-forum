@@ -353,6 +353,9 @@ function testDatabase(string $install, string $root, string $tmp): void
 passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/turnstile.php'), $turnstileExit);
 ok($turnstileExit === 0, 'Turnstile-regressietests geslaagd');
 
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/editor.php'), $editorExit);
+ok($editorExit === 0, 'Forumeditor-opmaak en beveiliging geslaagd');
+
 /* ---------- Samenvatting ---------- */
 BvwUpdater::rrmdir($tmp);
 printf("\n%d ok, %d fout, %d overgeslagen\n", $GLOBALS['pass'], $GLOBALS['fail'], $GLOBALS['skip']);

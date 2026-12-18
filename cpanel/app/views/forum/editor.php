@@ -4,4 +4,7 @@
 <button type="button" title="Opsomming" aria-label="Opsomming" data-format="list">☷</button>
 <button type="button" title="Link toevoegen" aria-label="Link toevoegen" data-format="link">🔗</button>
 <button type="button" title="Citaat" aria-label="Citaat" data-format="quote">❞</button>
+<button type="button" title="Link verwijderen" aria-label="Link verwijderen" data-format="unlink" data-rich-only hidden>⊘</button>
+<button type="button" title="Ongedaan maken" aria-label="Ongedaan maken" data-format="undo" data-rich-only hidden>↶</button>
+<button type="button" title="Opnieuw" aria-label="Opnieuw" data-format="redo" data-rich-only hidden>↷</button>
 </div>
