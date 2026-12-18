@@ -21,7 +21,7 @@
 <?php foreach (member_groups() as $g): ?><tr><th scope="row"><?= e($g['name']) ?></th><?php foreach (FORUM_ACTIONS as $k => $l): $guestWrite = $g['gkey']==='gast' && !in_array($k, ['view','read'], true); ?>
 <td><input type="checkbox" aria-label="<?= e($g['name'].': '.$l) ?>" name="perm[<?= e($g['gkey']) ?>][<?= $k ?>]" value="1" <?= !empty($perms[$g['gkey']][$k]) ? 'checked' : '' ?> <?= $guestWrite ? 'disabled' : '' ?>></td><?php endforeach; ?></tr><?php endforeach; ?>
 </table>
-<p class="muted small">Leden in Kern of DBVW krijgen ook de rechten van Lid; de vinkjes tellen samen. Beheerders en moderators mogen altijd alles. Gasten kunnen nooit schrijven.</p>
+<p class="muted small">Kern en DBVW behouden de rechten van Lid. Rechten tellen samen. Beheer en moderators: alle rechten. Gasten kunnen niet schrijven.</p>
 </fieldset>
 <button class="btn">Opslaan</button></form>
 <?php if (!$isNew): $n = 0; foreach ($cats as $c) if ((int)$c['id']===(int)$edit['id']) $n = (int)$c['topics']; ?>

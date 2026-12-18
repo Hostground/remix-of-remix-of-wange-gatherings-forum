@@ -5,7 +5,7 @@ $kb = fn(int $b) => $b >= 1048576 ? number_format($b / 1048576, 1, ',', '.') . '
 <h1>Updates</h1>
 <p class="muted">Geïnstalleerde versie <strong><?= e($installed['version']) ?></strong> · database versie <?= $schema === null ? '?' : (int)$schema ?> · PHP <?= e(PHP_VERSION) ?></p>
 <?php foreach ($checks as $c): ?><div class="flash flash-err"><?= e($c) ?></div><?php endforeach; ?>
-<?php if ($inWeb): ?><div class="flash flash-err">De privémap voor back-ups (<code><?= e($storage) ?></code>) ligt binnen de publieke map. Ze is afgeschermd met <code>.htaccess</code>, maar veiliger is een map buiten het web: zet in config.php <code>'storage_dir'</code> (zie LEESMIJ).</div><?php endif; ?>
+<?php if ($inWeb): ?><div class="flash flash-err">Back-upmap <code><?= e($storage) ?></code> ligt binnen de publieke map. Zet <code>storage_dir</code> buiten de webroot; zie handleiding.</div><?php endif; ?>
 
 <div class="panel" id="livelog" <?= $st === 'running' ? '' : 'hidden' ?>>
   <h2>Voortgang</h2>
@@ -16,7 +16,7 @@ $kb = fn(int $b) => $b >= 1048576 ? number_format($b / 1048576, 1, ',', '.') . '
 <?php if ($plan): $n = count($plan['new']) + count($plan['changed']) + count($plan['removed']); ?>
 <div class="panel">
   <h2>Pakket klaar om te installeren: versie <?= e($plan['to']) ?></h2>
-  <p>Je hebt nu versie <?= e($plan['from']) ?>. Het pakket is gecontroleerd; er is nog niets gewijzigd.</p>
+  <p>Huidige versie: <?= e($plan['from']) ?>. Pakket gecontroleerd, nog niet geïnstalleerd.</p>
   <ul>
     <li><?= count($plan['changed']) ?> bestanden worden vervangen, <?= count($plan['new']) ?> toegevoegd, <?= count($plan['removed']) ?> verwijderd; <?= count($plan['same']) ?> zijn al gelijk.</li>
     <li>Database: <?= $plan['migrations'] ? 'wordt bijgewerkt van versie ' . (int)$plan['schema_from'] . ' naar ' . (int)$plan['schema_to'] . ' (' . e(implode(', ', $plan['migrations'])) . ')' : 'geen wijzigingen' ?>.</li>
@@ -26,9 +26,9 @@ $kb = fn(int $b) => $b >= 1048576 ? number_format($b / 1048576, 1, ',', '.') . '
     foreach (['changed' => 'vervangen ', 'new' => 'nieuw     ', 'removed' => 'verwijderd'] as $k => $label) foreach ($plan[$k] as $r) echo e($label . '  ' . $r) . "\n"; ?></pre></details><?php endif; ?>
   <?php if ($plan['problems']): ?>
     <?php foreach ($plan['problems'] as $p): ?><div class="flash flash-err"><?= e($p) ?></div><?php endforeach; ?>
-    <p>Los dit eerst op. Daarna kan je het pakket installeren.</p>
+    <p>Los deze fouten op vóór installatie.</p>
   <?php else: ?>
-    <p>Tijdens de installatie zien bezoekers kort een wachtpagina. Eerst wordt automatisch een back-up van database en programmabestanden gemaakt. Loopt er iets mis, dan wordt alles vanzelf teruggezet.</p>
+    <p>De site is kort in onderhoud. Eerst wordt een back-up gemaakt; bij fouten volgt automatisch herstel.</p>
   <?php endif; ?>
   <div class="actions">
     <?php if (!$plan['problems']): ?><form method="post" class="inline" data-live="/?bvw_log=<?= e($plan['id']) ?>" data-back="/admin/update" data-confirm="Versie <?= e($plan['to']) ?> nu installeren?"><?= csrf_field() ?><input type="hidden" name="a" value="apply"><input type="hidden" name="id" value="<?= e($plan['id']) ?>"><button class="btn">Update nu installeren</button></form><?php endif; ?>
@@ -38,7 +38,7 @@ $kb = fn(int $b) => $b >= 1048576 ? number_format($b / 1048576, 1, ',', '.') . '
 <?php else: ?>
 <div class="panel">
   <h2>Nieuwe versie installeren</h2>
-  <p>Kies het ZIP-bestand van de nieuwe versie (bv. <code>bende-van-wange-v6.zip</code>). Het wordt eerst volledig gecontroleerd; pas na jouw bevestiging wordt het geïnstalleerd.</p>
+  <p>Upload het updatepakket (.zip). Installatie volgt pas na controle en bevestiging.</p>
   <form method="post" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="a" value="upload">
     <label>ZIP-bestand (max. <?= e($maxUpload) ?>)<input type="file" name="package" accept=".zip,application/zip" required></label>
     <button class="btn">Uploaden en controleren</button>
@@ -56,7 +56,7 @@ $kb = fn(int $b) => $b >= 1048576 ? number_format($b / 1048576, 1, ',', '.') . '
 
 <div class="panel">
   <h2>Back-ups op de server</h2>
-  <p class="muted">Bij elke update wordt automatisch een back-up van de database en de programmabestanden bewaard in een privémap. De nieuwste <?= max(2, (int)cfg('app.keep_backups', 5)) ?> blijven staan. Foto's in <code>uploads</code> zitten er niet in en worden door een update ook nooit gewijzigd.</p>
+  <p class="muted">Automatische back-up bij elke update; de laatste <?= max(2, (int)cfg('app.keep_backups', 5)) ?> blijven bewaard. Foto's niet inbegrepen en blijven ongewijzigd.</p>
   <?php if (!$backups): ?><p class="empty">Nog geen back-ups.</p><?php else: ?>
   <table class="data"><tr><th>Datum</th><th>Reden</th><th>Versie</th><th>Database</th><th></th></tr>
   <?php foreach ($backups as $b): ?><tr>
@@ -73,6 +73,6 @@ $kb = fn(int $b) => $b >= 1048576 ? number_format($b / 1048576, 1, ',', '.') . '
 
 <div class="panel">
   <h2>Als het toch misgaat</h2>
-  <p>De noodherstelpagina <code>/recovery.php</code> werkt los van de rest van de website, ook als je niet meer kan inloggen. Je meldt je daar aan met de <code>recovery_key</code> uit <code>config.php</code> en kan er een back-up terugzetten, de onderhoudsmodus uitzetten of een pakket opnieuw uploaden.</p>
+  <p>Site onbereikbaar? Open <code>/recovery.php</code> met de <code>recovery_key</code> uit <code>config.php</code> om een back-up terug te zetten of de site te herstellen.</p>
 </div>
 <script src="/assets/update.js?v=5" defer></script>

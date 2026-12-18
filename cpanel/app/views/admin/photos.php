@@ -3,7 +3,7 @@
 <h1>Foto's: <?= e($ev['title']) ?></h1>
 <form method="post" enctype="multipart/form-data" class="form wide panel"><?= csrf_field() ?>
   <label>Foto's toevoegen (meerdere tegelijk, max 30 per keer, elk max 5 MB)<input type="file" name="photos[]" multiple required accept="image/jpeg,image/png,image/webp,image/gif"></label>
-  <p class="muted small">Foto's worden automatisch verkleind. Veel foto's? Upload ze in delen van 20 à 30.</p>
+  <p class="muted small">Foto's worden automatisch verkleind.</p>
   <p><button class="btn">Uploaden</button> <a class="btn btn-ghost" href="/events/<?= e($ev['slug']) ?>">Bekijk op de website</a></p>
 </form>
 <div class="admin-photos">

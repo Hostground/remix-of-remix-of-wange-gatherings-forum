@@ -26,3 +26,7 @@
 - [x] Instellingen en controles op registratie, contact, wachtwoord vergeten en optioneel inloggen
 - [x] Regressietests en beheerpagina controleren
 - [x] Handleiding en gecontroleerd v5.1.0-pakket leveren
+
+# Adminteksten v5.1.1
+- [x] Toelichtingen inkorten; waarschuwingen en werking behouden
+- [x] PHP-controle, regressietests en nieuw versiepakket leveren

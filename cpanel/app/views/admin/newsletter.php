@@ -1,6 +1,6 @@
 <?php require __DIR__ . '/nav.php'; ?>
 <h1>Nieuwsbrief</h1>
-<p class="muted"><?= (int)$count ?> leden ontvangen de nieuwsbrief. Leden kiezen dit zelf in hun profiel; elke mail heeft een afmeldlink en gaat apart naar elke ontvanger.</p>
+<p class="muted"><?= (int)$count ?> aangemelde ontvangers. Elke mail bevat een afmeldlink.</p>
 <form method="post" class="form wide panel"><?= csrf_field() ?>
   <label>Onderwerp<input name="subject" required maxlength="200" value="<?= e($draft['subject']) ?>"></label>
   <label>Tekst<textarea name="body" rows="12" required><?= e($draft['body']) ?></textarea></label>

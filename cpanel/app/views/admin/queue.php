@@ -7,7 +7,7 @@
   <div class="stat"><b><?= (int)($stats['overgeslagen'] ?? 0) ?></b>overgeslagen (afgemeld)</div>
 </div>
 <div class="panel">
-<p>Meldingsmails en nieuwsbrieven worden in kleine delen verstuurd, zodat je mailserver ze niet weigert. Met een <strong>cron job</strong> in cPanel gebeurt dit automatisch (zie de handleiding). Zonder cron job klik je hier:</p>
+<p>Automatisch via cron, of handmatig met de knop hieronder.</p>
 <form method="post" class="inline"><?= csrf_field() ?><button class="btn">Verstuur volgende 40 mails</button></form>
 <?php if (!empty($stats['fout'])): ?> <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="a" value="retry"><button class="btn btn-ghost">Mislukte opnieuw proberen</button></form><?php endif; ?>
 </div>
