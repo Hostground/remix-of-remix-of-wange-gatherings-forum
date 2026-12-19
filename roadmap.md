@@ -35,3 +35,8 @@
 - [x] Visuele editor, veilige tekstopslag en citeerfunctie
 - [x] Desktop, mobiel, terugval en regressietests controleren
 - [x] Handleiding en gecontroleerd v5.2.0-pakket leveren
+
+# Forumeditor-correctie v5.2.1
+- [ ] Editor laden via de echte paginaweergave en nieuw onderwerp verbreden
+- [ ] Regressietests en desktop/mobiel controleren
+- [ ] Gecontroleerd v5.2.1-pakket leveren

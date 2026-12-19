@@ -1,5 +1,5 @@
 <?php forum_nav(); ?>
-<div class="narrow"><a href="/forum/c/<?= (int)$cat['id'] ?>">← <?= e($cat['name']) ?></a><h1>Nieuw onderwerp</h1>
+<div class="forum-compose"><a href="/forum/c/<?= (int)$cat['id'] ?>">← <?= e($cat['name']) ?></a><h1>Nieuw onderwerp</h1>
 <form method="post" enctype="multipart/form-data" class="form"><?= csrf_field() ?>
 <label>Titel<input name="title" required maxlength="200" value="<?= e($_POST['title']??'') ?>"></label>
 <label>Label<select name="tag"><option value="">Geen label</option><?php foreach(FORUM_TAGS as $v=>$l): ?><option value="<?= $v ?>" <?= ($_POST['tag']??'')===$v?'selected':'' ?>><?= $l ?></option><?php endforeach; ?></select></label>

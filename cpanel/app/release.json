@@ -1,6 +1,6 @@
 {
     "name": "bende-van-wange",
-    "version": "5.2.0",
+    "version": "5.2.1",
     "schema": 5,
     "min_php": "8.1",
     "migrations": {"2": "upgrade-forum-v2.sql", "3": "upgrade-v3.sql", "4": "upgrade-v4.sql", "5": "upgrade-v5.sql"},

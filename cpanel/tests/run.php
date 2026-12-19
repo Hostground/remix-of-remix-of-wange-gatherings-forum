@@ -355,6 +355,8 @@ ok($turnstileExit === 0, 'Turnstile-regressietests geslaagd');
 
 passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/editor.php'), $editorExit);
 ok($editorExit === 0, 'Forumeditor-opmaak en beveiliging geslaagd');
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/editor-loading.php'), $loadingExit);
+ok($loadingExit === 0, 'Editor laden via echte paginaweergave geslaagd');
 
 /* ---------- Samenvatting ---------- */
 BvwUpdater::rrmdir($tmp);
