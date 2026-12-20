@@ -120,12 +120,6 @@ CREATE TABLE settings (
   value TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO forum_sections (id, name, sort_order) VALUES (1, 'Algemeen', 1);
-INSERT INTO forum_categories (name, description, sort_order, section_id, icon) VALUES
- ('Algemeen', 'Babbelen over alles wat Wange aangaat', 1, 1, '💬'),
- ('Evenementen', 'Vragen en ideeën over onze activiteiten', 2, 1, '🎉'),
- ('Zoekertjes & hulp', 'Een helpende hand vragen of aanbieden', 3, 1, '🤝');
-
 -- Forumuitbreiding v2
 CREATE TABLE forum_reactions (
   post_id INT UNSIGNED NOT NULL,
@@ -302,10 +296,24 @@ CREATE TABLE forum_category_permissions (
   FOREIGN KEY (gkey) REFERENCES member_groups(gkey) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Standaardrechten: gasten zien en lezen, leden (en Kern/DBVW) mogen alles.
-INSERT IGNORE INTO forum_category_permissions (category_id, gkey, can_view, can_read, can_start, can_reply, can_upload)
-SELECT c.id, g.gkey, 1, 1, IF(g.gkey='gast',0,1), IF(g.gkey='gast',0,1), IF(g.gkey='gast',0,1)
-FROM forum_categories c CROSS JOIN member_groups g;
+-- Forumindeling v5.3.0: geen onderwerpen of categorieën verwijderen.
+INSERT INTO forum_sections (name,sort_order) SELECT 'Dorpsplein',1 WHERE NOT EXISTS (SELECT 1 FROM forum_sections WHERE name='Dorpsplein');
+INSERT INTO forum_sections (name,sort_order) SELECT 'Ledenruimte',2 WHERE NOT EXISTS (SELECT 1 FROM forum_sections WHERE name='Ledenruimte');
+INSERT INTO forum_sections (name,sort_order) SELECT 'Kern & Bestuur',3 WHERE NOT EXISTS (SELECT 1 FROM forum_sections WHERE name='Kern & Bestuur');
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Algemeen & Dorpsbabbel','Vrij praten over Wange.',1,s.id,'💬',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Dorpsplein') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Algemeen & Dorpsbabbel' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Activiteiten & Aankondigingen','Vragen en info over buurtactiviteiten.',2,s.id,'🎉',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Dorpsplein') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Activiteiten & Aankondigingen' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Zoekertjes & Burenhulp','Hulp vragen of aanbieden.',3,s.id,'🤝',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Dorpsplein') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Zoekertjes & Burenhulp' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Ideeën & Suggesties','Voorstellen voor het dorp en de werking.',4,s.id,'💡',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Dorpsplein') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Ideeën & Suggesties' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Verslagen & Documenten','Verslagen, documenten en mededelingen.',1,s.id,'📋',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Ledenruimte') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Verslagen & Documenten' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Planning & Organisatie','Voorbereiding en taakverdeling.',2,s.id,'📅',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Ledenruimte') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Planning & Organisatie' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Evaluatie van evenementen','Wat liep goed, wat kan beter?',3,s.id,'🎪',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Ledenruimte') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Evaluatie van evenementen' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Ledencafé','Een babbel en afspraken onder leden.',4,s.id,'☕',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Ledenruimte') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Ledencafé' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Financiën & Rekeningen','Begroting, facturen en subsidies.',1,s.id,'💶',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Kern & Bestuur') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Financiën & Rekeningen' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Bestuur & vzw-administratie','Statuten, verzekeringen en beslissingen.',2,s.id,'🏛️',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Kern & Bestuur') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Bestuur & vzw-administratie' AND c.parent_id IS NULL);
+INSERT INTO forum_categories (name,description,sort_order,section_id,icon,inherit_permissions) SELECT 'Kernberaad & Strategie','Vertrouwelijke dossiers en overleg.',3,s.id,'🔒',0 FROM forum_sections s WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Kern & Bestuur') AND NOT EXISTS (SELECT 1 FROM forum_categories c WHERE c.section_id=s.id AND c.name='Kernberaad & Strategie' AND c.parent_id IS NULL);
+INSERT IGNORE INTO forum_category_permissions (category_id,gkey,can_view,can_read,can_start,can_reply,can_upload) SELECT c.id,g.gkey,(g.gkey IN ('gast','lid','kern','dbvw')),(g.gkey IN ('gast','lid','kern','dbvw')),((g.gkey IN ('gast','lid','kern','dbvw')) AND g.gkey<>'gast'),((g.gkey IN ('gast','lid','kern','dbvw')) AND g.gkey<>'gast'),((g.gkey IN ('gast','lid','kern','dbvw')) AND g.gkey<>'gast') FROM forum_categories c JOIN forum_sections s ON s.id=c.section_id CROSS JOIN member_groups g WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Dorpsplein') AND c.parent_id IS NULL AND c.name IN ('Algemeen & Dorpsbabbel','Activiteiten & Aankondigingen','Zoekertjes & Burenhulp','Ideeën & Suggesties');
+INSERT INTO forum_category_permissions (category_id,gkey,can_view,can_read,can_start,can_reply,can_upload) SELECT c.id,g.gkey,(g.gkey IN ('lid','kern','dbvw')),(g.gkey IN ('lid','kern','dbvw')),((g.gkey IN ('lid','kern','dbvw')) AND g.gkey<>'gast'),((g.gkey IN ('lid','kern','dbvw')) AND g.gkey<>'gast'),((g.gkey IN ('lid','kern','dbvw')) AND g.gkey<>'gast') FROM forum_categories c JOIN forum_sections s ON s.id=c.section_id CROSS JOIN member_groups g WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Ledenruimte') AND c.parent_id IS NULL AND c.name IN ('Verslagen & Documenten','Planning & Organisatie','Evaluatie van evenementen','Ledencafé') ON DUPLICATE KEY UPDATE can_view=VALUES(can_view),can_read=VALUES(can_read),can_start=VALUES(can_start),can_reply=VALUES(can_reply),can_upload=VALUES(can_upload);
+INSERT INTO forum_category_permissions (category_id,gkey,can_view,can_read,can_start,can_reply,can_upload) SELECT c.id,g.gkey,(g.gkey='kern'),(g.gkey='kern'),((g.gkey='kern') AND g.gkey<>'gast'),((g.gkey='kern') AND g.gkey<>'gast'),((g.gkey='kern') AND g.gkey<>'gast') FROM forum_categories c JOIN forum_sections s ON s.id=c.section_id CROSS JOIN member_groups g WHERE s.id=(SELECT MIN(id) FROM forum_sections WHERE name='Kern & Bestuur') AND c.parent_id IS NULL AND c.name IN ('Financiën & Rekeningen','Bestuur & vzw-administratie','Kernberaad & Strategie') ON DUPLICATE KEY UPDATE can_view=VALUES(can_view),can_read=VALUES(can_read),can_start=VALUES(can_start),can_reply=VALUES(can_reply),can_upload=VALUES(can_upload);
 
--- Databaseversie voor de ingebouwde updater (Beheer > Updates).
-INSERT INTO settings (name, value) VALUES ('schema_version', '5');
+-- Databaseversie voor de ingebouwde updater.
+INSERT INTO settings (name,value) VALUES ('schema_version','6');

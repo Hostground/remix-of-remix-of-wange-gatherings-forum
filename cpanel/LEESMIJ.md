@@ -78,6 +78,7 @@ Maak eerst een back-up van de database via phpMyAdmin → **Exporteren** en down
 Importeer in phpMyAdmin **eenmalig** het passende upgradebestand:
 
 - Van **versie 4 naar versie 5**: alleen `upgrade-v5.sql`.
+- Van **versie 5.x naar 5.3.0**: alleen `upgrade-v6.sql`. Bij oudere versies eerst de voorgaande upgrades uitvoeren.
 - Van **versie 3 naar versie 4**: alleen `upgrade-v4.sql`.
 - Van **versie 2 naar versie 4**: eerst `upgrade-v3.sql`, daarna `upgrade-v4.sql`.
 - Van **versie 1 naar versie 4**: `upgrade-forum-v2.sql`, `upgrade-v3.sql` en daarna `upgrade-v4.sql`, in die volgorde.
@@ -236,3 +237,15 @@ De editor wordt lokaal vanaf je hosting geladen, zonder externe editordienst. Zo
 Versie **5.2.0**, databaseversie **5**. Installeer via **Beheer > Updates**. Controleer daarna een nieuw onderwerp, een reactie en Citeer.
 
 Voor ontwikkelaars: `dev/editor.js` gebruikt Tiptap 2.27.2 (core, starter-kit en extension-link). Installeer deze drie pakketten in een tijdelijke map en bundel de bron met Bun als browser-IIFE naar `public/assets/forum-editor.js`; licenties staan in `public/assets/editor-licenses.txt`. Het normale cPanel-pakket bevat de kant-en-klare bundel: op de hosting is geen Bun of Node nodig.
+
+## 15. Forumindeling (v5.3.0)
+
+- **Dorpsplein:** Algemeen & Dorpsbabbel, Activiteiten & Aankondigingen, Zoekertjes & Burenhulp, Ideeën & Suggesties. Iedereen kan lezen; schrijven vereist een account.
+- **Ledenruimte:** Verslagen & Documenten, Planning & Organisatie, Evaluatie van evenementen, Ledencafé. Alleen Lid, Kern en DBVW.
+- **Kern & Bestuur:** Financiën & Rekeningen, Bestuur & vzw-administratie, Kernberaad & Strategie. Alleen Kern.
+
+Beheerders en moderators hebben, zoals voorheen, toegang tot alle categorieën. Elk ingelogd account telt momenteel als Lid; dit is geen controle op betaald of bevestigd verenigingslidmaatschap.
+
+De updater voert `upgrade-v6.sql` automatisch uit. Bestaande onderwerpen en eigen categorieën blijven behouden. De drie ongewijzigde oorspronkelijke categorieën worden onder Dorpsplein hergebruikt, met behoud van hun rechten. De nieuwe leden- en kerncategorieën krijgen de hierboven vermelde rechten; een bestaande gelijknamige categorie binnen deze secties krijgt dezelfde afscherming.
+
+Ken kernleden de groep **Kern** toe via Beheer > Gebruikers. Controleer de indeling en rechten via Beheer > Forum. De groep DBVW krijgt geen toegang tot Kern & Bestuur zonder de aanvullende groep Kern.

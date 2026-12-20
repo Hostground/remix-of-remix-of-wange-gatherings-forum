@@ -40,3 +40,8 @@
 - [x] Editor laden via de echte paginaweergave en nieuw onderwerp verbreden
 - [x] Regressietests en desktop/mobiel controleren
 - [x] Gecontroleerd v5.2.1-pakket leveren
+
+# Forumindeling v5.3.0
+- [ ] Drie secties met categorieën en veilige groepsrechten toevoegen
+- [ ] Nieuwe installatie en upgrade met behoud van onderwerpen testen
+- [ ] Handleiding en gecontroleerd v5.3.0-pakket leveren

@@ -358,6 +358,9 @@ ok($editorExit === 0, 'Forumeditor-opmaak en beveiliging geslaagd');
 passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/editor-loading.php'), $loadingExit);
 ok($loadingExit === 0, 'Editor laden via echte paginaweergave geslaagd');
 
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/forum-indeling.php'), $forumExit);
+ok($forumExit === 0, 'Forumindeling-regressietests geslaagd (met aparte testdatabase indien ingesteld)');
+
 /* ---------- Samenvatting ---------- */
 BvwUpdater::rrmdir($tmp);
 printf("\n%d ok, %d fout, %d overgeslagen\n", $GLOBALS['pass'], $GLOBALS['fail'], $GLOBALS['skip']);
