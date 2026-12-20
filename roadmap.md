@@ -37,6 +37,6 @@
 - [x] Handleiding en gecontroleerd v5.2.0-pakket leveren
 
 # Forumeditor-correctie v5.2.1
-- [ ] Editor laden via de echte paginaweergave en nieuw onderwerp verbreden
-- [ ] Regressietests en desktop/mobiel controleren
-- [ ] Gecontroleerd v5.2.1-pakket leveren
+- [x] Editor laden via de echte paginaweergave en nieuw onderwerp verbreden
+- [x] Regressietests en desktop/mobiel controleren
+- [x] Gecontroleerd v5.2.1-pakket leveren
