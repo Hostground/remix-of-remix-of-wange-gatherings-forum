@@ -5,7 +5,7 @@
     <p class="lead">“De Bende van Wange” is ontstaan uit een groep vrienden, allen opgegroeid in ons klein, gezellig dorpje. Nu de cafés dicht zijn en het zaaltje verdwenen is, brengen wij Wangenaren weer samen.</p>
     <p><a href="/events" class="btn">Bekijk de evenementen</a> <a href="/forum" class="btn btn-ghost">Naar het forum</a></p>
   </div>
-  <img src="/assets/logo.png?v=20261216" alt="Logo De Bende van Wange" class="hero-logo" width="1410" height="567" fetchpriority="high">
+  <img src="/assets/logo.png?v=5.3.0" alt="Logo De Bende van Wange" class="hero-logo" width="1594" height="640" fetchpriority="high">
 </section>
 
 <section>

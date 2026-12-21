@@ -249,3 +249,11 @@ Beheerders en moderators hebben, zoals voorheen, toegang tot alle categorieën. 
 De updater voert `upgrade-v6.sql` automatisch uit. Bestaande onderwerpen en eigen categorieën blijven behouden. De drie ongewijzigde oorspronkelijke categorieën worden onder Dorpsplein hergebruikt, met behoud van hun rechten. De nieuwe leden- en kerncategorieën krijgen de hierboven vermelde rechten; een bestaande gelijknamige categorie binnen deze secties krijgt dezelfde afscherming.
 
 Ken kernleden de groep **Kern** toe via Beheer > Gebruikers. Controleer de indeling en rechten via Beheer > Forum. De groep DBVW krijgt geen toegang tot Kern & Bestuur zonder de aanvullende groep Kern.
+
+## 16. Uitgebreide editor en nieuw logo — v5.3.0
+
+De werkbalk biedt smileys, koppen, tussenkoppen, doorstrepen, nummerlijsten, inline code, codeblokken en citaten met auteur. Video’s voeg je toe met een HTTPS-link van YouTube of Vimeo. De speler laadt pas na een klik op ‘Video laden’; dan maakt de browser verbinding met die videodienst. Andere videohosts en eigen HTML zijn niet toegestaan.
+
+De opmaak blijft veilige tekst: `## Kop`, `### Tussenkop`, `~~doorstrepen~~`, `1. Item`, backticks voor code, en `[video](https://...)` voor video. Bestaande berichten blijven leesbaar. Het nieuwe blauw-gouden metalen logo vervangt de vorige versie, ook als browsericoon.
+
+Installeer het volledige pakket via **Beheer > Updates**. Maak vooraf een back-up en herlaad nadien de pagina. De forumindeling uit hoofdstuk 15 is inbegrepen; bestaande onderwerpen blijven behouden.

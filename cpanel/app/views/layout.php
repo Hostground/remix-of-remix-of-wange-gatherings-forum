@@ -7,17 +7,17 @@
 <meta name="description" content="<?= e(($title ?: 'Samen in Wange').' · Evenementen en ontmoetingen bij De Bende van Wange.') ?>">
 <meta property="og:title" content="<?= e(($title ?: 'Samen in Wange').' · '.$site) ?>"><meta property="og:description" content="<?= e(($title ?: 'Samen in Wange').' · Evenementen en ontmoetingen bij De Bende van Wange.') ?>"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <?php if(in_array($s0??'',['profiel','berichten','meldingen','admin'],true)): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
-<link rel="icon" type="image/png" href="/assets/favicon.png?v=20261216">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=5.3.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=5.2.1">
-<script src="/assets/forum.js?v=5.2.1" defer></script>
-<?php if(str_contains($content, 'class="editor"')): ?><script src="/assets/forum-editor.js?v=5.2.1" defer></script><?php endif; ?>
+<link rel="stylesheet" href="/assets/style.css?v=5.3.0">
+<script src="/assets/forum.js?v=5.3.0" defer></script>
+<?php if(str_contains($content, 'class="editor"')): ?><script src="/assets/forum-editor.js?v=5.3.0" defer></script><?php endif; ?>
 </head>
 <body>
 <header class="site-header">
   <div class="wrap nav">
-    <a href="/" class="brand"><img src="/assets/logo.png?v=20261216" alt="" width="109" height="44"><span>De Bende<br>van Wange</span></a>
+    <a href="/" class="brand"><img src="/assets/logo.png?v=5.3.0" alt="" width="109" height="44"><span>De Bende<br>van Wange</span></a>
     <input type="checkbox" id="navtoggle" hidden><label for="navtoggle" class="burger" aria-label="Menu">☰</label>
     <nav>
       <a href="/events">Evenementen</a><a href="/forum">Forum</a><a href="/over-ons">Over ons</a><a href="/contact">Contact</a>

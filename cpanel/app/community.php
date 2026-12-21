@@ -4,38 +4,71 @@ const FORUM_TAGS = ['idee'=>'Idee','vraag'=>'Vraag','verslag'=>'Verslag','opgelo
 const REACTIONS = ['like'=>'👍','heart'=>'❤️','thanks'=>'🙏'];
 const RSVP = ['ja'=>'Ik kom','misschien'=>'Misschien','nee'=>'Niet aanwezig'];
 
-// Escape first; generate only explicitly allowed markup. Links are parsed before text formatting.
+// Escape first; generate only explicitly allowed markup.
 function format_inline(string $text): string {
-    $parts = preg_split('/(\[[^\]\n]{1,200}\]\(https?:\/\/[^\s)<>]+\))/', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $parts = preg_split('/(`[^`\n]+`|\[[^\]\n]{1,200}\]\(https?:\/\/[^\s)<>]+\))/', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
     $out = '';
     foreach ($parts as $part) {
-        if (preg_match('/^\[([^\]\n]+)\]\((https?:\/\/[^\s)<>]+)\)$/', $part, $m)) {
+        if (preg_match('/^`([^`\n]+)`$/', $part, $m)) $out .= '<code>'.e($m[1]).'</code>';
+        elseif (preg_match('/^\[([^\]\n]+)\]\((https?:\/\/[^\s)<>]+)\)$/', $part, $m)) {
             $out .= '<a href="'.e($m[2]).'" rel="nofollow ugc noopener" target="_blank">'.e($m[1]).'</a>';
         } else {
             $safe = e($part);
             $safe = preg_replace('/\*\*\*([^*\n]+)\*\*\*/', '<strong><em>$1</em></strong>', $safe);
             $safe = preg_replace('/\*\*([^\n]+?)\*\*/', '<strong>$1</strong>', $safe);
             $safe = preg_replace('/(?<!\*)\*([^*\n]+)\*(?!\*)/', '<em>$1</em>', $safe);
+            $safe = preg_replace('/~~([^\n]+?)~~/', '<s>$1</s>', $safe);
             $out .= $safe;
         }
     }
     return $out;
 }
+function forum_video_url(string $value): ?string {
+    $u = parse_url($value);
+    if (!$u || ($u['scheme'] ?? '') !== 'https' || isset($u['user']) || isset($u['pass']) || isset($u['port'])) return null;
+    $host = strtolower($u['host'] ?? ''); $path = $u['path'] ?? ''; $id = null;
+    if (in_array($host, ['youtube.com','www.youtube.com','m.youtube.com'], true)) {
+        if ($path === '/watch') { parse_str($u['query'] ?? '', $query); $id = $query['v'] ?? null; }
+        elseif (preg_match('~^/(?:embed|shorts)/([\w-]+)$~', $path, $m)) $id = $m[1];
+    } elseif ($host === 'youtu.be') $id = substr($path, 1);
+    if (is_string($id) && preg_match('/^[A-Za-z0-9_-]{11}$/D', $id)) return 'https://www.youtube.com/watch?v='.$id;
+    if (in_array($host, ['vimeo.com','www.vimeo.com','player.vimeo.com'], true) && preg_match('~^/(?:video/)?([0-9]{1,12})$~D', $path, $m)) return 'https://vimeo.com/'.$m[1];
+    return null;
+}
 function render_post(string $text): string {
-    $out=''; $quote=false; $list=false;
-    foreach (explode("\n", str_replace("\r", '', $text)) as $line) {
-        $isQuote=str_starts_with($line, '> '); $isList=str_starts_with($line, '- ');
+    $out=''; $quote=false; $list=''; $lines=explode("\n", str_replace("\r", '', $text));
+    $close = function() use (&$out, &$quote, &$list): void {
+        if ($quote) { $out.='</blockquote>'; $quote=false; }
+        if ($list) { $out.='</'.$list.'>'; $list=''; }
+    };
+    foreach ($lines as $i=>$line) {
+        if (isset($skipUntil) && $i <= $skipUntil) continue;
+        if (preg_match('/^`{3,}$/D', $line)) {
+            $end = array_search($line, array_slice($lines, $i+1, null, true), true);
+            if ($end !== false) {
+                $close(); $out.='<pre><code>'.e(implode("\n", array_slice($lines, $i+1, $end-$i-1))).'</code></pre>'; $skipUntil=$end; continue;
+            }
+        }
+        if (preg_match('/^\[video\]\(([^\s]+)\)$/D', $line, $m) && ($url=forum_video_url($m[1]))) {
+            $close(); $out.='<div class="forum-video"><button type="button" data-video-url="'.e($url).'">Video laden (YouTube/Vimeo)</button><a href="'.e($url).'" target="_blank" rel="nofollow ugc noopener noreferrer">Video openen</a></div>'; continue;
+        }
+        if (preg_match('/^(#{2,3}) (.*)$/', $line, $m)) {
+            $close(); $tag='h'.strlen($m[1]); $out.='<'.$tag.'>'.format_inline($m[2]).'</'.$tag.'>'; continue;
+        }
+        $isQuote=str_starts_with($line, '> '); $isBullet=str_starts_with($line, '- ');
+        $isOrdered=preg_match('/^([0-9]{1,6})\. (.*)$/', $line, $ordered)===1;
+        $type=$isBullet?'ul':($isOrdered?'ol':'');
         if ($quote && !$isQuote) { $out.='</blockquote>'; $quote=false; }
-        if ($list && !$isList) { $out.='</ul>'; $list=false; }
+        if ($list && ($list!==$type || $isQuote)) { $out.='</'.$list.'>'; $list=''; }
         if ($isQuote) {
             if (!$quote) { $out.='<blockquote>'; $quote=true; }
             $out.=format_inline(substr($line,2)).'<br>';
-        } elseif ($isList) {
-            if (!$list) { $out.='<ul>'; $list=true; }
-            $out.='<li>'.format_inline(substr($line,2)).'</li>';
+        } elseif ($type) {
+            if (!$list) { $list=$type; $out.='<'.$type.($isOrdered?' start="'.(int)$ordered[1].'"':'').'>'; }
+            $out.='<li>'.format_inline($isBullet?substr($line,2):$ordered[2]).'</li>';
         } else $out.=format_inline($line).'<br>';
     }
-    return $out.($quote?'</blockquote>':'').($list?'</ul>':'');
+    $close(); return $out;
 }
 function avatar(array $u): string {
     if (!empty($u['avatar'])) return '<img class="avatar" src="/uploads/'.e($u['avatar']).'" alt="" width="44" height="44" loading="lazy">';

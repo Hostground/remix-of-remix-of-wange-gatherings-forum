@@ -45,3 +45,8 @@
 - [ ] Drie secties met categorieën en veilige groepsrechten toevoegen
 - [ ] Nieuwe installatie en upgrade met behoud van onderwerpen testen
 - [ ] Handleiding en gecontroleerd v5.3.0-pakket leveren
+
+# Volledige update v5.3.0
+- [ ] Alle zes editoruitbreidingen met veilige weergave en tests
+- [ ] Nieuw aangeleverd logo en browsericoon overal vervangen
+- [ ] Forumindeling in de browser controleren en volledig pakket leveren

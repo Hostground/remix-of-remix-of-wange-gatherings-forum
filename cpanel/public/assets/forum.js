@@ -32,3 +32,21 @@ document.addEventListener('click', (event) => {
   if(event.target.closest('.dialog-close')) document.querySelector('#photo-dialog')?.close();
 });
 document.querySelector('#photo-dialog')?.addEventListener('click',function(event) { if(event.target===this) this.close(); });
+
+// External video players load only after an explicit click.
+document.addEventListener('click', event => {
+  const button = event.target.closest('button[data-video-url]');
+  if (!button) return;
+  const url = button.dataset.videoUrl;
+  let src;
+  const youtube = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(url);
+  const vimeo = /^https:\/\/vimeo\.com\/([0-9]{1,12})$/.exec(url);
+  if (youtube) src = 'https://www.youtube-nocookie.com/embed/' + youtube[1];
+  else if (vimeo) src = 'https://player.vimeo.com/video/' + vimeo[1];
+  else return;
+  const frame = document.createElement('iframe');
+  frame.src = src; frame.title = 'Ingesloten video'; frame.allowFullscreen = true;
+  frame.referrerPolicy = 'no-referrer';
+  frame.setAttribute('allow', 'fullscreen; picture-in-picture');
+  button.replaceWith(frame);
+});

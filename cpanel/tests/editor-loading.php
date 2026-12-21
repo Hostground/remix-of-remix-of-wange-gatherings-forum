@@ -8,8 +8,8 @@ $new = render_fixture('new');
 $messages = render_fixture('messages');
 $plain = render_fixture('plain');
 $checks = [
-    'editor wordt geladen via echte view-functie' => substr_count($new, '/assets/forum-editor.js?v=5.2.1') === 1,
-    'gedeelde editor wordt ook bij privéberichten geladen' => substr_count($messages, '/assets/forum-editor.js?v=5.2.1') === 1,
+    'editor wordt geladen via echte view-functie' => substr_count($new, '/assets/forum-editor.js?v=5.3.0') === 1,
+    'gedeelde editor wordt ook bij privéberichten geladen' => substr_count($messages, '/assets/forum-editor.js?v=5.3.0') === 1,
     'pagina zonder editor laadt geen editorbundel' => !str_contains($plain, '/assets/forum-editor.js'),
 ];
 foreach ($checks as $name => $ok) echo ($ok ? 'ok' : 'FOUT') . " $name\n";

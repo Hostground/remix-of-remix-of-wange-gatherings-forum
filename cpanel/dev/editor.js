@@ -1,8 +1,14 @@
-import { Editor } from '@tiptap/core';
+import { Editor, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
-import { fromText, toText, safeLink } from './editor-format.js';
+import { fromText, toText, safeLink, videoUrl } from './editor-format.js';
 
+const ForumVideo = Node.create({
+  name: 'forumVideo', group: 'block', atom: true,
+  addAttributes() { return { url: { default: null } }; },
+  parseHTML() { return [{ tag: 'div[data-forum-video]' }]; },
+  renderHTML({ node }) { return ['div', { 'data-forum-video': '', class: 'forum-video' }, ['button', { type: 'button', 'data-video-url': videoUrl(node.attrs.url) || '' }, 'Video laden (YouTube/Vimeo)']]; },
+});
 for (const wrapper of document.querySelectorAll('.editor')) {
   const textarea = wrapper.querySelector('textarea[name="body"]');
   if (!textarea) continue;
@@ -17,7 +23,7 @@ for (const wrapper of document.querySelectorAll('.editor')) {
   try {
     editor = new Editor({
       element: host,
-      extensions: [StarterKit.configure({ heading: false, orderedList: false, code: false, codeBlock: false, strike: false, horizontalRule: false }), Link.extend({ excludes: 'bold italic' }).configure({ openOnClick: false, autolink: false, linkOnPaste: false, protocols: ['http', 'https'], validate: safeLink })],
+      extensions: [StarterKit.configure({ heading: { levels: [2, 3] }, horizontalRule: false }), ForumVideo, Link.extend({ excludes: 'bold italic' }).configure({ openOnClick: false, autolink: false, linkOnPaste: false, protocols: ['http', 'https'], validate: safeLink })],
       content: fromText(textarea.value),
       editorProps: { attributes: { role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', 'aria-required': 'true', spellcheck: 'true' } },
       onUpdate: ({ editor }) => { textarea.value = toText(editor.getJSON()); error.hidden = true; },
@@ -29,10 +35,25 @@ for (const wrapper of document.querySelectorAll('.editor')) {
   textarea.hidden = true; textarea.required = false;
   wrapper.classList.add('rich-editor');
   wrapper.querySelectorAll('[data-rich-only]').forEach(button => { button.hidden = false; });
+  const emojiPanel = document.createElement('div');
+  emojiPanel.className = 'emoji-panel'; emojiPanel.hidden = true;
+  emojiPanel.setAttribute('role', 'group'); emojiPanel.setAttribute('aria-label', 'Smileys');
+  for (const [title, emojis] of Object.entries({ 'Gezichten': ['😀','😃','😊','😉','😍','😂','😢','😮'], 'Gebaren': ['👍','👎','👏','🙏','👋','💪'], 'Feest': ['🎉','🎊','🍻','🥂','🎂','❤️','✅','📅'] })) {
+    const group = document.createElement('span'); group.className = 'emoji-group';
+    const heading = document.createElement('strong'); heading.textContent = title; group.append(heading);
+    for (const emoji of emojis) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = emoji; button.setAttribute('aria-label', 'Emoji ' + emoji);
+      button.addEventListener('click', () => { editor.chain().focus().insertContent({ type: 'text', text: emoji }).run(); emojiPanel.hidden = true; });
+      group.append(button);
+    }
+    emojiPanel.append(group);
+  }
+  wrapper.querySelector('.editor-tools').after(emojiPanel);
+  wrapper.addEventListener('keydown', event => { if (event.key === 'Escape') { emojiPanel.hidden = true; } });
   function updateToolbar(instance) {
     for (const button of wrapper.querySelectorAll('[data-format]')) {
-      const name = { list: 'bulletList', quote: 'blockquote' }[button.dataset.format] || button.dataset.format;
-      if (['bold', 'italic', 'bulletList', 'blockquote', 'link'].includes(name)) button.setAttribute('aria-pressed', String(instance.isActive(name)));
+      const name = { list: 'bulletList', quote: 'blockquote', ordered: 'orderedList', codeblock: 'codeBlock' }[button.dataset.format] || button.dataset.format;
+      if (['bold', 'italic', 'bulletList', 'blockquote', 'link', 'strike', 'orderedList', 'code', 'codeBlock'].includes(name)) button.setAttribute('aria-pressed', String(instance.isActive(name)));
       if (name === 'undo' || name === 'redo') button.disabled = !instance.can()[name]();
     }
   }
@@ -44,6 +65,28 @@ for (const wrapper of document.querySelectorAll('.editor')) {
     switch (button.dataset.format) {
       case 'bold': chain.toggleBold().run(); break;
       case 'italic': chain.toggleItalic().run(); break;
+      case 'strike': chain.toggleStrike().run(); break;
+      case 'ordered': chain.toggleOrderedList().run(); break;
+      case 'heading2': chain.toggleHeading({ level: 2 }).run(); break;
+      case 'heading3': chain.toggleHeading({ level: 3 }).run(); break;
+      case 'code': chain.toggleCode().run(); break;
+      case 'codeblock': chain.toggleCodeBlock().run(); break;
+      case 'emoji': emojiPanel.hidden = !emojiPanel.hidden; break;
+      case 'authorquote': {
+        const author = prompt('Wie citeer je?');
+        if (author === null || !author.trim()) break;
+        const text = prompt('Citaat');
+        if (text === null || !text.trim()) break;
+        const quote = '> ' + author.replaceAll('\n', ' ').slice(0, 100) + ' schreef:\n' + text.split('\n').map(l => '> ' + l).join('\n');
+        chain.insertContent(fromText(quote).content).run(); break;
+      }
+      case 'video': {
+        const value = prompt('YouTube- of Vimeo-link (https://...)');
+        if (value === null) break;
+        const url = videoUrl(value);
+        if (!url) { error.textContent = 'Gebruik een geldige YouTube- of Vimeo-link.'; error.hidden = false; break; }
+        chain.insertContent([{ type: 'forumVideo', attrs: { url } }, { type: 'paragraph' }]).run(); break;
+      }
       case 'list': chain.toggleBulletList().run(); break;
       case 'quote': chain.toggleBlockquote().run(); break;
       case 'undo': chain.undo().run(); break;
